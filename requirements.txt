@@ -1,0 +1,6 @@
+# Web Scraping and Automation
+playwright
+pandas
+# Google Sheets Integration (optional, for later)
+# gspread
+# oauth2client
