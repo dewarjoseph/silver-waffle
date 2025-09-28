@@ -30,36 +30,35 @@ async def scrape_quotes():
         await browser.close()
     return quotes_data
 
-async def scrape_and_save_quotes():
+async def scrape_jobs():
     """
-    Runs the scraper and saves the data to a CSV file.
+    Runs the scraper and returns a DataFrame of scraped jobs.
     """
     scraped_quotes = await scrape_quotes()
     if scraped_quotes:
         df = pd.DataFrame(scraped_quotes)
+        # Map scraped data to our desired job application format
+        df.rename(columns={
+            "Text": "Job_Title",
+            "Author": "Company",
+            "Tags": "Job_URL"
+        }, inplace=True)
+        df["Status"] = "New"
+        df["Date_Found"] = pd.to_datetime('today').strftime("%Y-%m-%d")
+        # Keep only the relevant columns
+        return df[["Job_Title", "Company", "Job_URL", "Status", "Date_Found"]]
+    return pd.DataFrame()
 
-        # For the purpose of this demo, we'll map the scraped data to our CSV format.
-        # "Text" -> "Job Title", "Author" -> "Company", "Tags" -> "Link"
-        df.rename(columns={"Text": "Job Title", "Author": "Company", "Tags": "Link"}, inplace=True)
-        df["Date Applied"] = pd.to_datetime('today').strftime("%Y-%m-%d")
-        df["Status"] = "Scraped"
-
-        # Reorder columns to match applications.csv
-        df = df[["Job Title", "Company", "Date Applied", "Status", "Link"]]
-
-        try:
-            # Read existing data and append new data
-            existing_df = pd.read_csv("data/applications.csv")
-            combined_df = pd.concat([existing_df, df], ignore_index=True)
-        except FileNotFoundError:
-            combined_df = df
-
-        combined_df.to_csv("data/applications.csv", index=False)
-        print("Data successfully scraped and saved to data/applications.csv")
-        print(combined_df)
+async def main():
+    """
+    Main function to test the scraper.
+    """
+    scraped_data = await scrape_jobs()
+    if not scraped_data.empty:
+        print("Scraped jobs:")
+        print(scraped_data)
     else:
-        print("No quotes were scraped.")
-
+        print("No jobs were scraped.")
 
 if __name__ == "__main__":
     asyncio.run(main())
